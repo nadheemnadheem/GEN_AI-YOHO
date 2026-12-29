@@ -1,0 +1,11 @@
+Scenario,Result,Response Time,Tools Used,Response
+Document Question 1,PASS,4.96,Document RAG,i don't know.
+Document Question 2,PASS,0.56,Document RAG,"based on the provided context, if an employee expects to be absent, they should notify the manager as early as possible."
+Document Question 3,PASS,0.99,Document RAG,"based on the provided context, the purpose of the hr policy handbook is to communicate consistent expectations, support fair treatment, and help employees understand common workplace processes."
+Unanswerable Question 1,PASS,6.89,Document RAG,i don't know.
+Unanswerable Question 2,PASS,1.66,Document RAG,i don't know.
+CRM Question 1,PASS,2.59,CRM Tool,customer 3 is on the standard plan.
+CRM Question 2,PASS,3.54,CRM Tool,customer 2 lives in bangalore.
+Order Question 1,PASS,6.55,get_order_status,order 1042 is currently **out for delivery** (status: shipped). it was ordered on 2026-03-10 and shipped on 2026-03-12.
+Order Question 2,PASS,2.0,get_order_status,"the status of order 1051 is **shipped**, and the delivery status is currently **out for delivery**. it was ordered on 2026-03-16 and shipped on 2026-03-18."
+Email Draft,PASS,2.6,Email Draft,"{'subject': 'Update regarding your order #1042', 'body': 'Dear Rahul, I am writing to provide you with an update regarding your order #1042. I am pleased to inform you that your order has officially shipped and is currently out for delivery today. You should expect to receive it very soon. Please le"

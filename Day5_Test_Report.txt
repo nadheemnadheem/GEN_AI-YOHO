@@ -1,0 +1,17 @@
+INTEGRATED AI ASSISTANT - TEST REPORT
+------------------------------------
+Total Scenarios: 10
+Passed: 10
+Failed: 0
+
+Scenario Results:
+Document Question 1: PASS | 4.96 seconds | Document RAG
+Document Question 2: PASS | 0.56 seconds | Document RAG
+Document Question 3: PASS | 0.99 seconds | Document RAG
+Unanswerable Question 1: PASS | 6.89 seconds | Document RAG
+Unanswerable Question 2: PASS | 1.66 seconds | Document RAG
+CRM Question 1: PASS | 2.59 seconds | CRM Tool
+CRM Question 2: PASS | 3.54 seconds | CRM Tool
+Order Question 1: PASS | 6.55 seconds | get_order_status
+Order Question 2: PASS | 2.0 seconds | get_order_status
+Email Draft: PASS | 2.6 seconds | Email Draft

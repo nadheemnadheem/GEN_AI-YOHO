@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Assistant</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f2f4f8;
+            margin: 0;
+            padding: 30px;
+        }
+
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+        }
+
+
+        h1 {
+            text-align: center;
+        }
+
+
+        #messages {
+            height: 350px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+
+        .message {
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 8px;
+            background: #eef2ff;
+        }
+
+
+        input, textarea, select, button {
+            padding: 12px;
+            margin: 6px 0;
+            box-sizing: border-box;
+        }
+
+
+        input[type="text"], textarea {
+            width: 100%;
+        }
+
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+
+        .source {
+            font-size: 13px;
+            color: #555;
+            margin-top: 8px;
+        }
+
+
+        #loading {
+            color: #2563eb;
+        }
+
+
+        #error {
+            color: red;
+        }
+    </style>
+</head>
+
+
+<body>
+
+
+<div class="container">
+
+
+    <h1>AI Assistant</h1>
+
+
+    <h3>Chat</h3>
+
+
+    <div id="messages"></div>
+
+
+    <input type="text" id="message" placeholder="Type your message">
+
+
+    <button onclick="sendMessage()">Send Message</button>
+
+
+    <p id="loading"></p>
+    <p id="error"></p>
+
+
+    <hr>
+
+
+    <h3>Upload Document</h3>
+
+
+    <input type="file" id="file" accept=".pdf,.docx">
+
+
+    <button onclick="uploadDocument()">Upload</button>
+
+
+    <p id="uploadResult"></p>
+
+
+    <hr>
+
+
+    <h3>Draft Email</h3>
+
+
+    <select id="tone">
+        <option value="formal">Formal</option>
+        <option value="friendly">Friendly</option>
+    </select>
+
+
+    <button onclick="draftEmail()">Draft Email</button>
+
+
+    <textarea id="emailDraft" rows="10"
+        placeholder="Email draft will appear here"></textarea>
+
+
+</div>
+
+
+<script>
+
+
+const CHAT_API = "http://127.0.0.1:8003";
+const UPLOAD_API = "http://127.0.0.1:8000";
+
+
+const sessionId = "frontend_session_1";
+
+
+function addMessage(text, sources = []) {
+
+
+    const messages = document.getElementById("messages");
+
+
+    const div = document.createElement("div");
+    div.className = "message";
+
+
+    const content = document.createElement("p");
+    content.textContent = text;
+    div.appendChild(content);
+
+
+    const sourceDiv = document.createElement("div");
+    sourceDiv.className = "source";
+
+
+    if (sources.length > 0) {
+        sourceDiv.textContent = "Sources: " + sources.join(", ");
+    } else {
+        sourceDiv.textContent = "Sources: No source details returned.";
+    }
+
+
+    div.appendChild(sourceDiv);
+    messages.appendChild(div);
+
+
+    messages.scrollTop = messages.scrollHeight;
+}
+
+
+async function sendMessage() {
+
+
+    const message = document.getElementById("message").value;
+    const loading = document.getElementById("loading");
+    const error = document.getElementById("error");
+
+
+    if (!message.trim()) {
+        error.textContent = "Please enter a message.";
+        return;
+    }
+
+
+    error.textContent = "";
+    loading.textContent = "AI is thinking...";
+
+
+    addMessage("You: " + message);
+
+
+    try {
+
+
+        const response = await fetch(CHAT_API + "/chat", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                message: message,
+                session_id: sessionId
+            })
+        });
+
+
+        if (!response.ok) {
+            throw new Error("Unable to get a response.");
+        }
+
+
+        const data = await response.json();
+
+
+        addMessage(
+            "AI: " + data.answer,
+            data.sources || []
+        );
+
+
+        document.getElementById("message").value = "";
+
+
+    } catch (err) {
+        error.textContent = "Something went wrong. Please try again.";
+    }
+
+
+    loading.textContent = "";
+}
+
+
+async function uploadDocument() {
+
+
+    const file = document.getElementById("file").files[0];
+    const result = document.getElementById("uploadResult");
+
+
+    if (!file) {
+        result.textContent = "Please select a PDF or DOCX file.";
+        return;
+    }
+
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+
+    result.textContent = "Uploading document...";
+
+
+    try {
+
+
+        const response = await fetch(UPLOAD_API + "/documents", {
+            method: "POST",
+            body: formData
+        });
+
+
+        const data = await response.json();
+
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Upload failed.");
+        }
+
+
+        result.textContent =
+            "Upload successful! Chunks: " + data.chunks;
+
+
+    } catch (err) {
+        result.textContent = "Upload error: " + err.message;
+    }
+}
+
+
+async function draftEmail() {
+
+
+    const loading = document.getElementById("loading");
+    const error = document.getElementById("error");
+    const draft = document.getElementById("emailDraft");
+
+
+    loading.textContent = "Generating email draft...";
+    error.textContent = "";
+
+
+    try {
+
+
+        const response = await fetch(CHAT_API + "/draft-email", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                session_id: sessionId,
+                tone: document.getElementById("tone").value
+            })
+        });
+
+
+        const data = await response.json();
+
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Draft generation failed.");
+        }
+
+
+        draft.value =
+            "Subject: " + data.subject + "\n\n" + data.body;
+
+
+    } catch (err) {
+        error.textContent = "Email error: " + err.message;
+    }
+
+
+    loading.textContent = "";
+}
+
+
+</script>
+
+
+</body>
+</html>
